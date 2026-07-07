@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +29,7 @@ const NURSE_ROSTERS = ["1", "2", "3", "4", "5", "Day", "Night"];
 function ProfilePage() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const { data: profile } = useQuery({
     queryKey: ["profile", user.id],
     queryFn: async () => {
@@ -88,6 +89,7 @@ function ProfilePage() {
     onSuccess: () => {
       toast.success("Profile saved.");
       qc.invalidateQueries({ queryKey: ["profile", user.id] });
+      navigate({ to: "/dashboard" });
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Save failed"),
   });
