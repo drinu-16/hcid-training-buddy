@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldPlus, LayoutDashboard, GraduationCap, CalendarClock, User, LogOut } from "lucide-react";
+import { ShieldPlus, LayoutDashboard, GraduationCap, CalendarClock, User, LogOut, BookOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/training", label: "Training", icon: GraduationCap },
+  { to: "/resources", label: "Resources", icon: BookOpen },
   { to: "/bookings", label: "Bookings", icon: CalendarClock },
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
