@@ -233,18 +233,11 @@ function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
 
   return (
     <div className="rounded-2xl border bg-card p-6 shadow-soft">
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <h2 className="font-semibold">Your profile</h2>
-          <p className="text-xs text-muted-foreground">Edit anytime from the Profile tab.</p>
-        </div>
-        <Button asChild size="sm" variant="outline">
-          <Link to="/profile">
-            <Pencil className="size-4" /> Edit
-          </Link>
-        </Button>
+      <div className="mb-3">
+        <h2 className="font-semibold">Your profile</h2>
+        <p className="text-xs text-muted-foreground">Edit anytime from the Profile tab.</p>
       </div>
-      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((it) => (
           <div key={it.label}>
             <dt className="text-xs text-muted-foreground">{it.label}</dt>
