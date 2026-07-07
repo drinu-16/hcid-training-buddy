@@ -102,8 +102,7 @@ function Dashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Your training</h1>
-        <p className="text-sm text-muted-foreground">HCID competency at a glance.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Welcome, {profile!.full_name}</h1>
       </div>
 
       <ProfileCard profile={profile!} />
