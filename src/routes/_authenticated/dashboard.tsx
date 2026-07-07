@@ -106,7 +106,7 @@ function Dashboard() {
         <p className="text-sm text-muted-foreground">HCID competency at a glance.</p>
       </div>
 
-      <ProfileCard profile={profile!} email={user.email ?? ""} />
+      <ProfileCard profile={profile!} />
 
 
       <div className="grid gap-4 md:grid-cols-3">
