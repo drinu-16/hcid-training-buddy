@@ -76,7 +76,7 @@ function ProfilePage() {
         id_number: idNumber,
         role_title: roleTitle,
         contact_number: contactNumber || null,
-        grade: isNurse ? grade || null : null,
+        grade: gradeOptions.length ? grade || null : null,
         roster: isNurse ? roster || null : null,
         gown_size: gownSize || null,
         glove_size: gloveSize || null,
