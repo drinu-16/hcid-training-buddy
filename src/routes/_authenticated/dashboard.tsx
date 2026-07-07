@@ -220,21 +220,21 @@ function ProfileCard({ profile }: { profile: Profile }) {
   const items: Array<{ label: string; value: string | null }> = [
     { label: "Gown", value: profile.gown_size },
     { label: "Boot (EU)", value: profile.boot_size },
-    { label: "Glove", value: profile.glove_size },
-    { label: "Long glove", value: profile.long_glove_size },
+    { label: "Standard Glove", value: profile.glove_size },
+    { label: "Long Glove", value: profile.long_glove_size },
   ];
 
   return (
     <div className="rounded-xl border bg-card p-3 shadow-soft">
       <div className="mb-2">
-        <p className="text-sm font-medium">{profile.full_name}</p>
-        <p className="text-[10px] text-muted-foreground">Edit sizes from the Profile tab.</p>
+        <p className="text-base font-medium">{profile.full_name}</p>
+        <p className="text-xs text-muted-foreground">Edit sizes from the Profile tab.</p>
       </div>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-4">
         {items.map((it) => (
           <div key={it.label}>
-            <dt className="text-[10px] text-muted-foreground">{it.label}</dt>
-            <dd className="text-xs font-medium">{it.value || "—"}</dd>
+            <dt className="text-xs text-muted-foreground">{it.label}</dt>
+            <dd className="text-sm font-medium">{it.value || "—"}</dd>
           </div>
         ))}
       </dl>
