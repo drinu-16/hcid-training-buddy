@@ -226,7 +226,7 @@ function ProfileCard({ profile }: { profile: Profile }) {
   return (
     <div className="rounded-xl border bg-card p-3 shadow-soft">
       <div className="mb-2">
-        <p className="text-base font-medium">{profile.full_name}</p>
+        <p className="text-base font-medium">PPE Sizes</p>
         <p className="text-xs text-muted-foreground">Edit sizes from the Profile tab.</p>
       </div>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-4">
