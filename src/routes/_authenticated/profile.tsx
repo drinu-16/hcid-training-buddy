@@ -235,9 +235,9 @@ function ProfilePage() {
 
         <div className="flex items-center justify-between pt-2">
           <p className="text-xs text-muted-foreground">
-            {complete ? "Profile complete ✓" : "Complete required fields to finish your profile."}
+            {complete ? "Profile complete ✓" : "All fields are required."}
           </p>
-          <Button type="submit" disabled={save.isPending}>
+          <Button type="submit" disabled={save.isPending || !complete}>
             {save.isPending ? "Saving…" : "Save profile"}
           </Button>
         </div>
