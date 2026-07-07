@@ -29,6 +29,7 @@ const NURSE_ROSTERS = ["1", "2", "3", "4", "5", "Day", "Night"];
 function ProfilePage() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const { data: profile } = useQuery({
     queryKey: ["profile", user.id],
     queryFn: async () => {
