@@ -54,7 +54,7 @@ function Landing() {
           {[
             {
               icon: GraduationCap,
-              title: "Training Resources",
+              title: "Structured curriculum",
               body: "Six core HCID modules covering PPE, isolation, VHF, respiratory pathogens, waste and transfer.",
             },
             {
