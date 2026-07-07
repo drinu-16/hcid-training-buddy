@@ -197,7 +197,7 @@ function ProfilePage() {
             placeholder="Select gown size"
           />
           <SizeSelect
-            label="Boot size (UK)"
+            label="Boot Size"
             value={bootSize}
             onChange={setBootSize}
             options={BOOT_SIZES}
