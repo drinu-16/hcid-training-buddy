@@ -138,6 +138,53 @@ export type Database = {
           },
         ]
       }
+      training_resources: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          module_id: string | null
+          resource_type: Database["public"]["Enums"]["resource_type"]
+          storage_path: string | null
+          title: string
+          updated_at: string
+          uploaded_by: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          module_id?: string | null
+          resource_type: Database["public"]["Enums"]["resource_type"]
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          uploaded_by: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          module_id?: string | null
+          resource_type?: Database["public"]["Enums"]["resource_type"]
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          uploaded_by?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_resources_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "training_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       training_slots: {
         Row: {
           capacity: number
@@ -184,6 +231,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      resource_type: "video" | "document" | "pdf" | "image" | "link"
       training_status: "not_started" | "in_progress" | "completed"
     }
     CompositeTypes: {
@@ -312,6 +360,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      resource_type: ["video", "document", "pdf", "image", "link"],
       training_status: ["not_started", "in_progress", "completed"],
     },
   },
