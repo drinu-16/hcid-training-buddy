@@ -22,8 +22,9 @@ const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const GLOVE_SIZES = ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"];
 const BOOT_SIZES = ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"];
 const ROLES = ["Nurse", "Doctor"];
-const NURSE_GRADES = ["Band 5", "Band 6", "Band 7", "Band 8a", "Band 8b"];
-const NURSE_ROSTERS = ["Day", "Night", "Rotational", "Long day", "Twilight", "On-call"];
+const NURSE_GRADES = ["SN", "SSN", "CN"];
+const DOCTOR_GRADES = ["HST", "RS", "Consultant", "Clinical Lead"];
+const NURSE_ROSTERS = ["1", "2", "3", "4", "5", "Day", "Night"];
 
 function ProfilePage() {
   const { user } = Route.useRouteContext();
@@ -64,6 +65,8 @@ function ProfilePage() {
   }, [profile]);
 
   const isNurse = roleTitle === "Nurse";
+  const isDoctor = roleTitle === "Doctor";
+  const gradeOptions = isNurse ? NURSE_GRADES : isDoctor ? DOCTOR_GRADES : [];
 
   const save = useMutation({
     mutationFn: async () => {
@@ -73,7 +76,7 @@ function ProfilePage() {
         id_number: idNumber,
         role_title: roleTitle,
         contact_number: contactNumber || null,
-        grade: isNurse ? grade || null : null,
+        grade: gradeOptions.length ? grade || null : null,
         roster: isNurse ? roster || null : null,
         gown_size: gownSize || null,
         glove_size: gloveSize || null,
@@ -145,7 +148,7 @@ function ProfilePage() {
           </Select>
         </div>
 
-        {isNurse && (
+        {gradeOptions.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 rounded-xl border bg-muted/30 p-4">
             <div className="grid gap-1.5">
               <Label>Grade</Label>
@@ -154,25 +157,27 @@ function ProfilePage() {
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  {NURSE_GRADES.map((g) => (
+                  {gradeOptions.map((g) => (
                     <SelectItem key={g} value={g}>{g}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1.5">
-              <Label>Roster</Label>
-              <Select value={roster} onValueChange={setRoster}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select roster" />
-                </SelectTrigger>
-                <SelectContent>
-                  {NURSE_ROSTERS.map((r) => (
-                    <SelectItem key={r} value={r}>{r}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {isNurse && (
+              <div className="grid gap-1.5">
+                <Label>Roster</Label>
+                <Select value={roster} onValueChange={setRoster}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select roster" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {NURSE_ROSTERS.map((r) => (
+                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
         )}
 
