@@ -5,7 +5,7 @@ import { computeBadge, BADGE_TIERS, type ModuleWithRecord } from "@/lib/badges";
 import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Clock, CalendarPlus, Pencil } from "lucide-react";
+import { CheckCircle2, Circle, Clock, CalendarPlus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
