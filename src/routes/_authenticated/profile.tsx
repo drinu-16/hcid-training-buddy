@@ -120,7 +120,7 @@ function ProfilePage() {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="idNumber">ID number</Label>
-          <Input id="idNumber" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} required maxLength={40} placeholder="Staff / national ID" />
+          <Input id="idNumber" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} required maxLength={40} placeholder="e.g. 0123456M" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="contactNumber">Contact number</Label>
