@@ -218,14 +218,14 @@ function ProfilePage() {
             placeholder="Select boot size"
           />
           <SizeSelect
-            label="Glove size (standard)"
+            label="Standard glove size"
             value={gloveSize}
             onChange={setGloveSize}
             options={GLOVE_SIZES}
             placeholder="Select glove size"
           />
           <SizeSelect
-            label="Long glove size"
+            label="Long Glove size"
             value={longGloveSize}
             onChange={setLongGloveSize}
             options={GLOVE_SIZES}
