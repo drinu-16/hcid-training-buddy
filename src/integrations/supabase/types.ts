@@ -46,38 +46,47 @@ export type Database = {
       profiles: {
         Row: {
           boot_size: string | null
+          contact_number: string | null
           created_at: string
           full_name: string | null
           glove_size: string | null
           gown_size: string | null
+          grade: string | null
           id: string
           id_number: string | null
           long_glove_size: string | null
           role_title: string | null
+          roster: string | null
           updated_at: string
         }
         Insert: {
           boot_size?: string | null
+          contact_number?: string | null
           created_at?: string
           full_name?: string | null
           glove_size?: string | null
           gown_size?: string | null
+          grade?: string | null
           id: string
           id_number?: string | null
           long_glove_size?: string | null
           role_title?: string | null
+          roster?: string | null
           updated_at?: string
         }
         Update: {
           boot_size?: string | null
+          contact_number?: string | null
           created_at?: string
           full_name?: string | null
           glove_size?: string | null
           gown_size?: string | null
+          grade?: string | null
           id?: string
           id_number?: string | null
           long_glove_size?: string | null
           role_title?: string | null
+          roster?: string | null
           updated_at?: string
         }
         Relationships: []
