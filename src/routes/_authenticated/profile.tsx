@@ -89,6 +89,7 @@ function ProfilePage() {
     onSuccess: () => {
       toast.success("Profile saved.");
       qc.invalidateQueries({ queryKey: ["profile", user.id] });
+      navigate({ to: "/dashboard" });
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Save failed"),
   });
