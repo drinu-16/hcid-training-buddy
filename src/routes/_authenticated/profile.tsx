@@ -94,7 +94,18 @@ function ProfilePage() {
     onError: (err) => toast.error(err instanceof Error ? err.message : "Save failed"),
   });
 
-  const complete = fullName && idNumber && roleTitle;
+  const complete = Boolean(
+    fullName &&
+      idNumber &&
+      roleTitle &&
+      contactNumber &&
+      (gradeOptions.length === 0 || grade) &&
+      (!isNurse || roster) &&
+      gownSize &&
+      gloveSize &&
+      longGloveSize &&
+      bootSize,
+  );
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -131,6 +142,7 @@ function ProfilePage() {
             type="tel"
             value={contactNumber}
             onChange={(e) => setContactNumber(e.target.value)}
+            required
             maxLength={30}
             placeholder="e.g. 99123456"
           />
@@ -223,9 +235,9 @@ function ProfilePage() {
 
         <div className="flex items-center justify-between pt-2">
           <p className="text-xs text-muted-foreground">
-            {complete ? "Profile complete ✓" : "Complete required fields to finish your profile."}
+            {complete ? "Profile complete ✓" : "All fields are required."}
           </p>
-          <Button type="submit" disabled={save.isPending}>
+          <Button type="submit" disabled={save.isPending || !complete}>
             {save.isPending ? "Saving…" : "Save profile"}
           </Button>
         </div>

@@ -1,15 +1,39 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { computeBadge, BADGE_TIERS, type ModuleWithRecord } from "@/lib/badges";
 import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Clock, CalendarPlus } from "lucide-react";
+import { CheckCircle2, Circle, Clock, CalendarPlus, Pencil } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
+
+type Profile = {
+  full_name: string | null;
+  id_number: string | null;
+  role_title: string | null;
+  contact_number: string | null;
+  grade: string | null;
+  roster: string | null;
+  gown_size: string | null;
+  glove_size: string | null;
+  long_glove_size: string | null;
+  boot_size: string | null;
+};
+
+function isProfileComplete(p: Profile | null | undefined) {
+  if (!p) return false;
+  const base = p.full_name && p.id_number && p.role_title && p.contact_number &&
+    p.gown_size && p.glove_size && p.long_glove_size && p.boot_size;
+  if (!base) return false;
+  if (p.role_title === "Nurse") return Boolean(p.grade && p.roster);
+  if (p.role_title === "Doctor") return Boolean(p.grade);
+  return true;
+}
+
 
 async function fetchOverview(userId: string) {
   const [modulesRes, recordsRes, bookingsRes] = await Promise.all([
@@ -44,8 +68,26 @@ function Dashboard() {
     queryKey: ["overview", user.id],
     queryFn: () => fetchOverview(user.id),
   });
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ["profile", user.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("full_name, id_number, role_title, contact_number, grade, roster, gown_size, glove_size, long_glove_size, boot_size")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Profile | null;
+    },
+  });
 
-  if (isLoading || !data) return <div className="text-muted-foreground">Loading your dashboard…</div>;
+  if (isLoading || profileLoading || !data) {
+    return <div className="text-muted-foreground">Loading your dashboard…</div>;
+  }
+
+  if (!isProfileComplete(profile)) {
+    return <Navigate to="/profile" />;
+  }
 
   const { modules, bookings } = data;
   const completed = modules.filter((m) => m.status === "completed").length;
@@ -63,6 +105,9 @@ function Dashboard() {
         <h1 className="text-2xl font-semibold tracking-tight">Your training</h1>
         <p className="text-sm text-muted-foreground">HCID competency at a glance.</p>
       </div>
+
+      <ProfileCard profile={profile!} email={user.email ?? ""} />
+
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl border bg-card p-6 shadow-soft md:col-span-2">
@@ -167,6 +212,46 @@ function Dashboard() {
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
+  const items: Array<{ label: string; value: string | null }> = [
+    { label: "Full name", value: profile.full_name },
+    { label: "ID number", value: profile.id_number },
+    { label: "Email", value: email },
+    { label: "Contact", value: profile.contact_number },
+    { label: "Role", value: profile.role_title },
+    { label: "Grade", value: profile.grade },
+    ...(profile.role_title === "Nurse" ? [{ label: "Roster", value: profile.roster }] : []),
+    { label: "Gown", value: profile.gown_size },
+    { label: "Boot (EU)", value: profile.boot_size },
+    { label: "Glove", value: profile.glove_size },
+    { label: "Long glove", value: profile.long_glove_size },
+  ];
+
+  return (
+    <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h2 className="font-semibold">Your profile</h2>
+          <p className="text-xs text-muted-foreground">Edit anytime from the Profile tab.</p>
+        </div>
+        <Button asChild size="sm" variant="outline">
+          <Link to="/profile">
+            <Pencil className="size-4" /> Edit
+          </Link>
+        </Button>
+      </div>
+      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((it) => (
+          <div key={it.label}>
+            <dt className="text-xs text-muted-foreground">{it.label}</dt>
+            <dd className="text-sm font-medium">{it.value || "—"}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
