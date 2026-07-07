@@ -81,9 +81,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "HCID Training Tracker" },
       { name: "description", content: "Log and track your High Consequence Infectious Diseases training, book sessions, and earn competency badges." },
       { property: "og:title", content: "HCID Training Tracker" },
-      { property: "og:description", content: "Log and track HCID training, book sessions, and earn competency badges." },
+      { property: "og:description", content: "Log and track your High Consequence Infectious Diseases training, book sessions, and earn competency badges." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "HCID Training Tracker" },
+      { name: "twitter:description", content: "Log and track your High Consequence Infectious Diseases training, book sessions, and earn competency badges." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7e49b729-a232-4f2e-bf6f-926a883cec8b/id-preview-da30729d--27a496ec-5512-4856-9f88-1d78d7615bdd.lovable.app-1783455944130.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7e49b729-a232-4f2e-bf6f-926a883cec8b/id-preview-da30729d--27a496ec-5512-4856-9f88-1d78d7615bdd.lovable.app-1783455944130.png" },
     ],
     links: [
       {
