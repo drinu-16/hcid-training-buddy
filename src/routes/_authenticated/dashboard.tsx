@@ -215,3 +215,43 @@ function Dashboard() {
     </div>
   );
 }
+
+function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
+  const items: Array<{ label: string; value: string | null }> = [
+    { label: "Full name", value: profile.full_name },
+    { label: "ID number", value: profile.id_number },
+    { label: "Email", value: email },
+    { label: "Contact", value: profile.contact_number },
+    { label: "Role", value: profile.role_title },
+    { label: "Grade", value: profile.grade },
+    ...(profile.role_title === "Nurse" ? [{ label: "Roster", value: profile.roster }] : []),
+    { label: "Gown", value: profile.gown_size },
+    { label: "Boot (EU)", value: profile.boot_size },
+    { label: "Glove", value: profile.glove_size },
+    { label: "Long glove", value: profile.long_glove_size },
+  ];
+
+  return (
+    <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h2 className="font-semibold">Your profile</h2>
+          <p className="text-xs text-muted-foreground">Edit anytime from the Profile tab.</p>
+        </div>
+        <Button asChild size="sm" variant="outline">
+          <Link to="/profile">
+            <Pencil className="size-4" /> Edit
+          </Link>
+        </Button>
+      </div>
+      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((it) => (
+          <div key={it.label}>
+            <dt className="text-xs text-muted-foreground">{it.label}</dt>
+            <dd className="text-sm font-medium">{it.value || "—"}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
