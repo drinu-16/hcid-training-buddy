@@ -19,8 +19,8 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
-const GLOVE_SIZES = ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"];
-const BOOT_SIZES = ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"];
+const GLOVE_SIZES = ["Small", "Medium", "Large"];
+const BOOT_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48"];
 const ROLES = ["Nurse", "Doctor"];
 const NURSE_GRADES = ["SN", "SSN", "CN"];
 const DOCTOR_GRADES = ["HST", "RS", "Consultant", "Clinical Lead"];
