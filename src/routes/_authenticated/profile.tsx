@@ -5,11 +5,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
 });
+
+const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+const GLOVE_SIZES = ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"];
+const BOOT_SIZES = ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"];
 
 function ProfilePage() {
   const { user } = Route.useRouteContext();
@@ -26,12 +37,20 @@ function ProfilePage() {
   const [fullName, setFullName] = useState("");
   const [idNumber, setIdNumber] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
+  const [gownSize, setGownSize] = useState("");
+  const [gloveSize, setGloveSize] = useState("");
+  const [longGloveSize, setLongGloveSize] = useState("");
+  const [bootSize, setBootSize] = useState("");
 
   useEffect(() => {
     if (profile) {
       setFullName(profile.full_name ?? "");
       setIdNumber(profile.id_number ?? "");
       setRoleTitle(profile.role_title ?? "");
+      setGownSize(profile.gown_size ?? "");
+      setGloveSize(profile.glove_size ?? "");
+      setLongGloveSize(profile.long_glove_size ?? "");
+      setBootSize(profile.boot_size ?? "");
     }
   }, [profile]);
 
@@ -42,6 +61,10 @@ function ProfilePage() {
         full_name: fullName,
         id_number: idNumber,
         role_title: roleTitle,
+        gown_size: gownSize || null,
+        glove_size: gloveSize || null,
+        long_glove_size: longGloveSize || null,
+        boot_size: bootSize || null,
       });
       if (error) throw error;
     },
@@ -59,7 +82,7 @@ function ProfilePage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Your profile</h1>
         <p className="text-sm text-muted-foreground">
-          Keep your identity and role up to date — this appears on your training record.
+          Keep your identity, role and PPE sizing up to date — this appears on your training record.
         </p>
       </div>
 
@@ -86,15 +109,84 @@ function ProfilePage() {
           <Label htmlFor="roleTitle">Role / job title</Label>
           <Input id="roleTitle" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} required maxLength={120} placeholder="e.g. HCID Nurse, Consultant, Lab Tech" />
         </div>
+
+        <div className="pt-4 border-t">
+          <h2 className="text-sm font-semibold">PPE sizing</h2>
+          <p className="text-xs text-muted-foreground">
+            Used to pre-allocate PPE for your training sessions and deployments.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SizeSelect
+            label="Gown size"
+            value={gownSize}
+            onChange={setGownSize}
+            options={CLOTHING_SIZES}
+            placeholder="Select gown size"
+          />
+          <SizeSelect
+            label="Boot size (UK)"
+            value={bootSize}
+            onChange={setBootSize}
+            options={BOOT_SIZES}
+            placeholder="Select boot size"
+          />
+          <SizeSelect
+            label="Glove size (standard)"
+            value={gloveSize}
+            onChange={setGloveSize}
+            options={GLOVE_SIZES}
+            placeholder="Select glove size"
+          />
+          <SizeSelect
+            label="Long glove size"
+            value={longGloveSize}
+            onChange={setLongGloveSize}
+            options={GLOVE_SIZES}
+            placeholder="Select long glove size"
+          />
+        </div>
+
         <div className="flex items-center justify-between pt-2">
           <p className="text-xs text-muted-foreground">
-            {complete ? "Profile complete ✓" : "Complete all fields to finish your profile."}
+            {complete ? "Profile complete ✓" : "Complete required fields to finish your profile."}
           </p>
           <Button type="submit" disabled={save.isPending}>
             {save.isPending ? "Saving…" : "Save profile"}
           </Button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function SizeSelect({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+  placeholder: string;
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <Label>{label}</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((o) => (
+            <SelectItem key={o} value={o}>{o}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
