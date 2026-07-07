@@ -115,7 +115,7 @@ function ProfilePage() {
           <Input id="email" value={user.email ?? ""} disabled />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="fullName">Full name</Label>
+          <Label htmlFor="fullName">Full name and surname</Label>
           <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required maxLength={120} />
         </div>
         <div className="grid gap-1.5">
