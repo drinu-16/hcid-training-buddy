@@ -68,8 +68,26 @@ function Dashboard() {
     queryKey: ["overview", user.id],
     queryFn: () => fetchOverview(user.id),
   });
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: ["profile", user.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("full_name, id_number, role_title, contact_number, grade, roster, gown_size, glove_size, long_glove_size, boot_size")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Profile | null;
+    },
+  });
 
-  if (isLoading || !data) return <div className="text-muted-foreground">Loading your dashboard…</div>;
+  if (isLoading || profileLoading || !data) {
+    return <div className="text-muted-foreground">Loading your dashboard…</div>;
+  }
+
+  if (!isProfileComplete(profile)) {
+    return <Navigate to="/profile" />;
+  }
 
   const { modules, bookings } = data;
   const completed = modules.filter((m) => m.status === "completed").length;
@@ -87,6 +105,9 @@ function Dashboard() {
         <h1 className="text-2xl font-semibold tracking-tight">Your training</h1>
         <p className="text-sm text-muted-foreground">HCID competency at a glance.</p>
       </div>
+
+      <ProfileCard profile={profile!} email={user.email ?? ""} />
+
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl border bg-card p-6 shadow-soft md:col-span-2">
