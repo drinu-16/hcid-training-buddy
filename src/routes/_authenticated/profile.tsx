@@ -148,7 +148,7 @@ function ProfilePage() {
           </Select>
         </div>
 
-        {isNurse && (
+        {gradeOptions.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 rounded-xl border bg-muted/30 p-4">
             <div className="grid gap-1.5">
               <Label>Grade</Label>
@@ -157,25 +157,27 @@ function ProfilePage() {
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  {NURSE_GRADES.map((g) => (
+                  {gradeOptions.map((g) => (
                     <SelectItem key={g} value={g}>{g}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1.5">
-              <Label>Roster</Label>
-              <Select value={roster} onValueChange={setRoster}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select roster" />
-                </SelectTrigger>
-                <SelectContent>
-                  {NURSE_ROSTERS.map((r) => (
-                    <SelectItem key={r} value={r}>{r}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {isNurse && (
+              <div className="grid gap-1.5">
+                <Label>Roster</Label>
+                <Select value={roster} onValueChange={setRoster}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select roster" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {NURSE_ROSTERS.map((r) => (
+                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
         )}
 
