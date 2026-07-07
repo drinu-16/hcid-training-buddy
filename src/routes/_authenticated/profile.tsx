@@ -94,7 +94,18 @@ function ProfilePage() {
     onError: (err) => toast.error(err instanceof Error ? err.message : "Save failed"),
   });
 
-  const complete = fullName && idNumber && roleTitle;
+  const complete = Boolean(
+    fullName &&
+      idNumber &&
+      roleTitle &&
+      contactNumber &&
+      (gradeOptions.length === 0 || grade) &&
+      (!isNurse || roster) &&
+      gownSize &&
+      gloveSize &&
+      longGloveSize &&
+      bootSize,
+  );
 
   return (
     <div className="max-w-2xl space-y-6">
