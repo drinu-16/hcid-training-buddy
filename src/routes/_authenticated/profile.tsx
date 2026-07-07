@@ -22,8 +22,9 @@ const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const GLOVE_SIZES = ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"];
 const BOOT_SIZES = ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"];
 const ROLES = ["Nurse", "Doctor"];
-const NURSE_GRADES = ["Band 5", "Band 6", "Band 7", "Band 8a", "Band 8b"];
-const NURSE_ROSTERS = ["Day", "Night", "Rotational", "Long day", "Twilight", "On-call"];
+const NURSE_GRADES = ["SN", "SSN", "CN"];
+const DOCTOR_GRADES = ["HST", "RS", "Consultant", "Clinical Lead"];
+const NURSE_ROSTERS = ["1", "2", "3", "4", "5", "Day", "Night"];
 
 function ProfilePage() {
   const { user } = Route.useRouteContext();
@@ -64,6 +65,8 @@ function ProfilePage() {
   }, [profile]);
 
   const isNurse = roleTitle === "Nurse";
+  const isDoctor = roleTitle === "Doctor";
+  const gradeOptions = isNurse ? NURSE_GRADES : isDoctor ? DOCTOR_GRADES : [];
 
   const save = useMutation({
     mutationFn: async () => {
