@@ -1,15 +1,39 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { computeBadge, BADGE_TIERS, type ModuleWithRecord } from "@/lib/badges";
 import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Clock, CalendarPlus } from "lucide-react";
+import { CheckCircle2, Circle, Clock, CalendarPlus, Pencil } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
+
+type Profile = {
+  full_name: string | null;
+  id_number: string | null;
+  role_title: string | null;
+  contact_number: string | null;
+  grade: string | null;
+  roster: string | null;
+  gown_size: string | null;
+  glove_size: string | null;
+  long_glove_size: string | null;
+  boot_size: string | null;
+};
+
+function isProfileComplete(p: Profile | null | undefined) {
+  if (!p) return false;
+  const base = p.full_name && p.id_number && p.role_title && p.contact_number &&
+    p.gown_size && p.glove_size && p.long_glove_size && p.boot_size;
+  if (!base) return false;
+  if (p.role_title === "Nurse") return Boolean(p.grade && p.roster);
+  if (p.role_title === "Doctor") return Boolean(p.grade);
+  return true;
+}
+
 
 async function fetchOverview(userId: string) {
   const [modulesRes, recordsRes, bookingsRes] = await Promise.all([
