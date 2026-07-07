@@ -21,6 +21,9 @@ export const Route = createFileRoute("/_authenticated/profile")({
 const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const GLOVE_SIZES = ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"];
 const BOOT_SIZES = ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"];
+const ROLES = ["Nurse", "Doctor"];
+const NURSE_GRADES = ["Band 5", "Band 6", "Band 7", "Band 8a", "Band 8b"];
+const NURSE_ROSTERS = ["Day", "Night", "Rotational", "Long day", "Twilight", "On-call"];
 
 function ProfilePage() {
   const { user } = Route.useRouteContext();
@@ -37,6 +40,9 @@ function ProfilePage() {
   const [fullName, setFullName] = useState("");
   const [idNumber, setIdNumber] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [grade, setGrade] = useState("");
+  const [roster, setRoster] = useState("");
   const [gownSize, setGownSize] = useState("");
   const [gloveSize, setGloveSize] = useState("");
   const [longGloveSize, setLongGloveSize] = useState("");
@@ -47,12 +53,17 @@ function ProfilePage() {
       setFullName(profile.full_name ?? "");
       setIdNumber(profile.id_number ?? "");
       setRoleTitle(profile.role_title ?? "");
+      setContactNumber(profile.contact_number ?? "");
+      setGrade(profile.grade ?? "");
+      setRoster(profile.roster ?? "");
       setGownSize(profile.gown_size ?? "");
       setGloveSize(profile.glove_size ?? "");
       setLongGloveSize(profile.long_glove_size ?? "");
       setBootSize(profile.boot_size ?? "");
     }
   }, [profile]);
+
+  const isNurse = roleTitle === "Nurse";
 
   const save = useMutation({
     mutationFn: async () => {
@@ -61,6 +72,9 @@ function ProfilePage() {
         full_name: fullName,
         id_number: idNumber,
         role_title: roleTitle,
+        contact_number: contactNumber || null,
+        grade: isNurse ? grade || null : null,
+        roster: isNurse ? roster || null : null,
         gown_size: gownSize || null,
         glove_size: gloveSize || null,
         long_glove_size: longGloveSize || null,
@@ -106,9 +120,61 @@ function ProfilePage() {
           <Input id="idNumber" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} required maxLength={40} placeholder="Staff / national ID" />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="roleTitle">Role / job title</Label>
-          <Input id="roleTitle" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} required maxLength={120} placeholder="e.g. HCID Nurse, Consultant, Lab Tech" />
+          <Label htmlFor="contactNumber">Contact number</Label>
+          <Input
+            id="contactNumber"
+            type="tel"
+            value={contactNumber}
+            onChange={(e) => setContactNumber(e.target.value)}
+            maxLength={30}
+            placeholder="e.g. +44 7700 900123"
+          />
         </div>
+
+        <div className="grid gap-1.5">
+          <Label>Role</Label>
+          <Select value={roleTitle} onValueChange={setRoleTitle}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select role" />
+            </SelectTrigger>
+            <SelectContent>
+              {ROLES.map((r) => (
+                <SelectItem key={r} value={r}>{r}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {isNurse && (
+          <div className="grid gap-4 sm:grid-cols-2 rounded-xl border bg-muted/30 p-4">
+            <div className="grid gap-1.5">
+              <Label>Grade</Label>
+              <Select value={grade} onValueChange={setGrade}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select grade" />
+                </SelectTrigger>
+                <SelectContent>
+                  {NURSE_GRADES.map((g) => (
+                    <SelectItem key={g} value={g}>{g}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-1.5">
+              <Label>Roster</Label>
+              <Select value={roster} onValueChange={setRoster}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select roster" />
+                </SelectTrigger>
+                <SelectContent>
+                  {NURSE_ROSTERS.map((r) => (
+                    <SelectItem key={r} value={r}>{r}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
 
         <div className="pt-4 border-t">
           <h2 className="text-sm font-semibold">PPE sizing</h2>
