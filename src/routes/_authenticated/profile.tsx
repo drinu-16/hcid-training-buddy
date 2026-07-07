@@ -130,7 +130,7 @@ function ProfilePage() {
             value={contactNumber}
             onChange={(e) => setContactNumber(e.target.value)}
             maxLength={30}
-            placeholder="e.g. +44 7700 900123"
+            placeholder="e.g. 99123456"
           />
         </div>
 
