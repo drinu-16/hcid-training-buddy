@@ -232,7 +232,7 @@ function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
   ];
 
   return (
-    <div className="rounded-2xl border bg-card p-6 shadow-soft">
+    <div className="rounded-2xl border bg-card p-4 shadow-soft">
       <div className="mb-3">
         <h2 className="font-semibold">Your profile</h2>
         <p className="text-xs text-muted-foreground">Edit anytime from the Profile tab.</p>
