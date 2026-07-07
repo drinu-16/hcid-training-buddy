@@ -216,15 +216,8 @@ function Dashboard() {
   );
 }
 
-function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
+function ProfileCard({ profile }: { profile: Profile }) {
   const items: Array<{ label: string; value: string | null }> = [
-    { label: "Full name", value: profile.full_name },
-    { label: "ID number", value: profile.id_number },
-    { label: "Email", value: email },
-    { label: "Contact", value: profile.contact_number },
-    { label: "Role", value: profile.role_title },
-    { label: "Grade", value: profile.grade },
-    ...(profile.role_title === "Nurse" ? [{ label: "Roster", value: profile.roster }] : []),
     { label: "Gown", value: profile.gown_size },
     { label: "Boot (EU)", value: profile.boot_size },
     { label: "Glove", value: profile.glove_size },
@@ -232,16 +225,16 @@ function ProfileCard({ profile, email }: { profile: Profile; email: string }) {
   ];
 
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-soft">
-      <div className="mb-3">
-        <h2 className="font-semibold">Your profile</h2>
-        <p className="text-xs text-muted-foreground">Edit anytime from the Profile tab.</p>
+    <div className="rounded-xl border bg-card p-3 shadow-soft">
+      <div className="mb-2">
+        <p className="text-sm font-medium">{profile.full_name}</p>
+        <p className="text-[10px] text-muted-foreground">Edit sizes from the Profile tab.</p>
       </div>
-      <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-4">
         {items.map((it) => (
           <div key={it.label}>
-            <dt className="text-xs text-muted-foreground">{it.label}</dt>
-            <dd className="text-sm font-medium">{it.value || "—"}</dd>
+            <dt className="text-[10px] text-muted-foreground">{it.label}</dt>
+            <dd className="text-xs font-medium">{it.value || "—"}</dd>
           </div>
         ))}
       </dl>
