@@ -76,6 +76,42 @@ export type Database = {
         }
         Relationships: []
       }
+      outbreaks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date_reported: string
+          description: string
+          id: string
+          location: string | null
+          source_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date_reported?: string
+          description: string
+          id?: string
+          location?: string | null
+          source_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date_reported?: string
+          description?: string
+          id?: string
+          location?: string | null
+          source_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           boot_size: string | null
