@@ -385,3 +385,190 @@ function NewsSection({ userId }: { userId: string }) {
   );
 }
 
+
+type OutbreakItem = {
+  id: string;
+  title: string;
+  location: string | null;
+  description: string;
+  date_reported: string;
+  source_url: string | null;
+  created_by: string | null;
+};
+
+function OutbreaksSection({ userId }: { userId: string }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [description, setDescription] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [dateReported, setDateReported] = useState(() => new Date().toISOString().split("T")[0]);
+
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+  });
+
+  const { data: outbreaks, isLoading } = useQuery({
+    queryKey: ["outbreaks"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("outbreaks")
+        .select("id, title, location, description, date_reported, source_url, created_by")
+        .order("date_reported", { ascending: false });
+      if (error) throw error;
+      return data as OutbreakItem[];
+    },
+  });
+
+  const createMut = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("outbreaks").insert({
+        title: title.trim(),
+        location: location.trim() || null,
+        description: description.trim(),
+        date_reported: dateReported,
+        source_url: sourceUrl.trim() || null,
+        created_by: userId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Outbreak notice published");
+      setOpen(false);
+      setTitle("");
+      setLocation("");
+      setDescription("");
+      setSourceUrl("");
+      setDateReported(new Date().toISOString().split("T")[0]);
+      qc.invalidateQueries({ queryKey: ["outbreaks"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("outbreaks").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Outbreak notice removed");
+      qc.invalidateQueries({ queryKey: ["outbreaks"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="size-5 text-primary" />
+          <h2 className="font-semibold">Current Outbreaks</h2>
+        </div>
+        {isAdmin && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm"><Plus className="size-4" /> Add outbreak</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Publish outbreak notice</DialogTitle></DialogHeader>
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="o-title">Title</Label>
+                  <Input id="o-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="o-location">Location</Label>
+                  <Input id="o-location" placeholder="e.g. West Africa" value={location} onChange={(e) => setLocation(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="o-date">Date reported</Label>
+                  <Input id="o-date" type="date" value={dateReported} onChange={(e) => setDateReported(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="o-desc">Description</Label>
+                  <Textarea id="o-desc" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="o-url">Source URL (optional)</Label>
+                  <Input id="o-url" type="url" placeholder="https://…" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button
+                  disabled={!title.trim() || !description.trim() || createMut.isPending}
+                  onClick={() => createMut.mutate()}
+                >
+                  {createMut.isPending ? "Publishing…" : "Publish"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading outbreaks…</p>
+      ) : !outbreaks || outbreaks.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No current outbreaks reported.{isAdmin ? " Add the first notice." : " Check back soon for updates."}
+        </p>
+      ) : (
+        <ul className="space-y-4">
+          {outbreaks.map((o) => (
+            <li key={o.id} className="rounded-xl border p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {o.location && (
+                      <span className="text-[10px] uppercase tracking-wide font-medium rounded-full bg-primary/10 text-primary px-2 py-0.5">
+                        {o.location}
+                      </span>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(o.date_reported).toLocaleDateString(undefined, { dateStyle: "medium" })}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-medium">{o.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground whitespace-pre-wrap">{o.description}</p>
+                  {o.source_url && (
+                    <a
+                      href={o.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    >
+                      <ExternalLink className="size-3" /> Read source
+                    </a>
+                  )}
+                </div>
+                {isAdmin && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => {
+                      if (confirm("Delete this outbreak notice?")) deleteMut.mutate(o.id);
+                    }}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
