@@ -152,7 +152,7 @@ function Dashboard() {
             <FileText className="size-8 text-primary" />
           </div>
           <p className="mt-4 font-semibold">HCID Springboard</p>
-          <p className="mt-1 text-xs text-muted-foreground">Open PDF</p>
+          
         </a>
       </div>
 
