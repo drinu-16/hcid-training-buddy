@@ -142,11 +142,18 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-card p-6 shadow-soft flex flex-col items-center text-center">
-          <BadgeMedal badge={badge} size="lg" />
-          <p className="mt-4 font-semibold">{badge.label}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{badge.description}</p>
-        </div>
+        <a
+          href="#"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-2xl border bg-card p-6 shadow-soft flex flex-col items-center text-center hover:bg-muted/40 transition-colors"
+        >
+          <div className="rounded-full bg-primary/10 p-4">
+            <FileText className="size-8 text-primary" />
+          </div>
+          <p className="mt-4 font-semibold">HCID Springboard</p>
+          <p className="mt-1 text-xs text-muted-foreground">Open PDF</p>
+        </a>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
