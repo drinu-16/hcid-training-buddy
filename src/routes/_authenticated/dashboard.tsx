@@ -1,11 +1,19 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { computeBadge, BADGE_TIERS, type ModuleWithRecord } from "@/lib/badges";
 import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Clock, CalendarPlus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { CalendarPlus, ExternalLink, Newspaper, Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -142,35 +150,8 @@ function Dashboard() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border bg-card p-6 shadow-soft">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Modules</h2>
-            <Link to="/training" className="text-xs text-muted-foreground hover:text-foreground">View all →</Link>
-          </div>
-          <ul className="divide-y">
-            {modules.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 py-3">
-                {m.status === "completed" ? (
-                  <CheckCircle2 className="size-5 text-success" />
-                ) : m.status === "in_progress" ? (
-                  <Clock className="size-5 text-warning" />
-                ) : (
-                  <Circle className="size-5 text-muted-foreground" />
-                )}
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{m.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {m.status === "completed" && m.completed_at
-                      ? `Completed ${new Date(m.completed_at).toLocaleDateString()}`
-                      : m.status === "in_progress"
-                        ? "In progress"
-                        : "Not started"}
-                  </p>
-                </div>
-                <span className="text-xs font-mono text-muted-foreground">{m.code}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="lg:col-span-2">
+          <NewsSection userId={user.id} />
         </div>
 
         <div className="rounded-2xl border bg-card p-6 shadow-soft">
@@ -240,3 +221,181 @@ function ProfileCard({ profile }: { profile: Profile }) {
     </div>
   );
 }
+
+type NewsItem = {
+  id: string;
+  title: string;
+  body: string;
+  source_url: string | null;
+  category: string | null;
+  created_at: string;
+  author_id: string | null;
+};
+
+function NewsSection({ userId }: { userId: string }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [category, setCategory] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+  });
+
+  const { data: news, isLoading } = useQuery({
+    queryKey: ["news"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("news")
+        .select("id, title, body, source_url, category, created_at, author_id")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as NewsItem[];
+    },
+  });
+
+  const createMut = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("news").insert({
+        title: title.trim(),
+        body: body.trim(),
+        category: category.trim() || null,
+        source_url: sourceUrl.trim() || null,
+        author_id: userId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("News published");
+      setOpen(false);
+      setTitle(""); setBody(""); setCategory(""); setSourceUrl("");
+      qc.invalidateQueries({ queryKey: ["news"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("news").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Article removed");
+      qc.invalidateQueries({ queryKey: ["news"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <Newspaper className="size-5 text-primary" />
+          <h2 className="font-semibold">News & Outbreak Updates</h2>
+        </div>
+        {isAdmin && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm"><Plus className="size-4" /> New article</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Publish news article</DialogTitle></DialogHeader>
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="n-title">Title</Label>
+                  <Input id="n-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="n-cat">Category (optional)</Label>
+                  <Input id="n-cat" placeholder="Outbreak, Update, Announcement…" value={category} onChange={(e) => setCategory(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="n-body">Body</Label>
+                  <Textarea id="n-body" rows={6} value={body} onChange={(e) => setBody(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="n-url">Source URL (optional)</Label>
+                  <Input id="n-url" type="url" placeholder="https://…" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button
+                  disabled={!title.trim() || !body.trim() || createMut.isPending}
+                  onClick={() => createMut.mutate()}
+                >
+                  {createMut.isPending ? "Publishing…" : "Publish"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading news…</p>
+      ) : !news || news.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No news yet.{isAdmin ? " Publish the first article." : " Check back soon for updates."}
+        </p>
+      ) : (
+        <ul className="space-y-4">
+          {news.map((n) => (
+            <li key={n.id} className="rounded-xl border p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {n.category && (
+                      <span className="text-[10px] uppercase tracking-wide font-medium rounded-full bg-primary/10 text-primary px-2 py-0.5">
+                        {n.category}
+                      </span>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(n.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-medium">{n.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground whitespace-pre-wrap">{n.body}</p>
+                  {n.source_url && (
+                    <a
+                      href={n.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    >
+                      <ExternalLink className="size-3" /> Read source
+                    </a>
+                  )}
+                </div>
+                {isAdmin && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => {
+                      if (confirm("Delete this article?")) deleteMut.mutate(n.id);
+                    }}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
