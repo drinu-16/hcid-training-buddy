@@ -177,21 +177,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-card p-6 shadow-soft">
-        <h2 className="font-semibold">Badge tiers</h2>
-        <p className="text-sm text-muted-foreground">How to progress your HCID competency badge.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {BADGE_TIERS.map((t) => (
-            <div key={t.tier} className="rounded-xl border p-4 flex items-center gap-3">
-              <BadgeMedal badge={{ tier: t.tier, label: t.label, description: t.requirement }} size="sm" />
-              <div>
-                <p className="text-sm font-medium">{t.label}</p>
-                <p className="text-xs text-muted-foreground">{t.requirement}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <OutbreaksSection userId={user.id} />
     </div>
   );
 }
