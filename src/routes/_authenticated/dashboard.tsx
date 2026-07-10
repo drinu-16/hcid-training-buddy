@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { computeBadge, type ModuleWithRecord } from "@/lib/badges";
-import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
+import { BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
