@@ -2,7 +2,7 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { computeBadge, BADGE_TIERS, type ModuleWithRecord } from "@/lib/badges";
+import { computeBadge, type ModuleWithRecord } from "@/lib/badges";
 import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
