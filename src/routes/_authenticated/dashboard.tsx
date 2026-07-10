@@ -150,35 +150,8 @@ function Dashboard() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border bg-card p-6 shadow-soft">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Modules</h2>
-            <Link to="/training" className="text-xs text-muted-foreground hover:text-foreground">View all →</Link>
-          </div>
-          <ul className="divide-y">
-            {modules.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 py-3">
-                {m.status === "completed" ? (
-                  <CheckCircle2 className="size-5 text-success" />
-                ) : m.status === "in_progress" ? (
-                  <Clock className="size-5 text-warning" />
-                ) : (
-                  <Circle className="size-5 text-muted-foreground" />
-                )}
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{m.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {m.status === "completed" && m.completed_at
-                      ? `Completed ${new Date(m.completed_at).toLocaleDateString()}`
-                      : m.status === "in_progress"
-                        ? "In progress"
-                        : "Not started"}
-                  </p>
-                </div>
-                <span className="text-xs font-mono text-muted-foreground">{m.code}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="lg:col-span-2">
+          <NewsSection userId={user.id} />
         </div>
 
         <div className="rounded-2xl border bg-card p-6 shadow-soft">
