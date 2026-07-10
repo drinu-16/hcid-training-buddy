@@ -13,7 +13,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { AlertTriangle, CalendarPlus, ExternalLink, Newspaper, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarPlus, ExternalLink, FileText, Newspaper, Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
