@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { computeBadge, type ModuleWithRecord } from "@/lib/badges";
-import { BadgeMedal, BadgeTierChip } from "@/components/badge-medal";
+import { BadgeTierChip } from "@/components/badge-medal";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { AlertTriangle, CalendarPlus, ExternalLink, Newspaper, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarPlus, ExternalLink, FileText, Newspaper, Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -142,11 +142,18 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-card p-6 shadow-soft flex flex-col items-center text-center">
-          <BadgeMedal badge={badge} size="lg" />
-          <p className="mt-4 font-semibold">{badge.label}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{badge.description}</p>
-        </div>
+        <a
+          href="#"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-2xl border bg-card p-6 shadow-soft flex flex-col items-center text-center hover:bg-muted/40 transition-colors"
+        >
+          <div className="rounded-full bg-primary/10 p-4">
+            <FileText className="size-8 text-primary" />
+          </div>
+          <p className="mt-4 font-semibold">HCID Springboard</p>
+          <p className="mt-1 text-xs text-muted-foreground">Open PDF</p>
+        </a>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
