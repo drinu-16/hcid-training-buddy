@@ -303,7 +303,7 @@ function NewsSection({ userId }: { userId: string }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Newspaper className="size-5 text-primary" />
-          <h2 className="font-semibold">News & Outbreak Updates</h2>
+          <h2 className="font-semibold">Relevant Emerging Infections Notices</h2>
         </div>
         {isAdmin && (
           <Dialog open={open} onOpenChange={setOpen}>
